@@ -1,0 +1,15 @@
+{
+  "name": "bidring-backend",
+  "version": "1.0.0",
+  "description": "医药采购招投标围标串标检测系统 - 后端",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.0"
+  }
+}

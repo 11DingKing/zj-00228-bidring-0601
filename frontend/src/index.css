@@ -1,0 +1,185 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  background-color: #f0f2f5;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-container {
+  min-height: 100vh;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.app-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.app-content {
+  padding: 24px;
+}
+
+.page-header {
+  background: white;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.stat-card {
+  border-radius: 8px;
+}
+
+.stat-card .ant-statistic-title {
+  color: #666;
+  font-size: 14px;
+}
+
+.stat-card .ant-statistic-content {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.risk-tag-high {
+  background: #fff1f0;
+  color: #f5222d;
+  border: 1px solid #ffa39e;
+}
+
+.risk-tag-medium {
+  background: #fff7e6;
+  color: #fa8c16;
+  border: 1px solid #ffd591;
+}
+
+.risk-tag-low {
+  background: #fffbe6;
+  color: #faad14;
+  border: 1px solid #ffe58f;
+}
+
+.risk-tag-none {
+  background: #f6ffed;
+  color: #52c41a;
+  border: 1px solid #b7eb8f;
+}
+
+.relation-item {
+  padding: 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: white;
+  transition: all 0.3s;
+}
+
+.relation-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color: #1890ff;
+}
+
+.company-name {
+  font-weight: 500;
+  color: #262626;
+}
+
+.issue-tag {
+  margin-right: 8px;
+  margin-bottom: 4px;
+}
+
+.group-card {
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.group-card .ant-card-head {
+  border-bottom: none;
+  padding-bottom: 8px;
+}
+
+.group-card .ant-card-body {
+  padding-top: 8px;
+}
+
+.score-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.modal-section {
+  margin-bottom: 16px;
+}
+
+.modal-section-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #262626;
+}
+
+.issue-detail-item {
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border-left: 3px solid #1890ff;
+}
+
+.issue-detail-item.high {
+  border-left-color: #f5222d;
+  background: #fff1f0;
+}
+
+.issue-detail-item.medium {
+  border-left-color: #fa8c16;
+  background: #fff7e6;
+}
+
+.issue-detail-item.low {
+  border-left-color: #faad14;
+  background: #fffbe6;
+}
+
+.breadcrumb-link {
+  color: #1890ff;
+  cursor: pointer;
+}
+
+.breadcrumb-link:hover {
+  color: #40a9ff;
+}
