@@ -934,49 +934,89 @@
     }
   ],
   "ruleConfig": {
-    "id": "rule-eeb046c3-dd8e-4977-8166-b63dc6bbf07b",
+    "id": "rule-303ad1ea-5d1a-4715-9e5f-10bede07568f",
     "name": "默认规则",
     "description": "系统默认围标团伙判定规则",
     "dimensions": [
       {
-        "enabled": true,
-        "weight": 30
+        "key": "same_legal_person",
+        "label": "法定代表人相同",
+        "category": "legal",
+        "categoryLabel": "法人股东类",
+        "weight": 30,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 25
+        "key": "shareholder_overlap",
+        "label": "股东重叠",
+        "category": "legal",
+        "categoryLabel": "法人股东类",
+        "weight": 25,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 35
+        "key": "same_id_card",
+        "label": "法人身份证号相同",
+        "category": "legal",
+        "categoryLabel": "法人股东类",
+        "weight": 35,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 25
+        "key": "same_address",
+        "label": "注册地址完全相同",
+        "category": "contact",
+        "categoryLabel": "地址联系类",
+        "weight": 25,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 15
+        "key": "similar_address",
+        "label": "注册地址高度相似",
+        "category": "contact",
+        "categoryLabel": "地址联系类",
+        "weight": 15,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 15
+        "key": "same_phone",
+        "label": "联系电话相同",
+        "category": "contact",
+        "categoryLabel": "地址联系类",
+        "weight": 15,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 25
+        "key": "same_contact_phone",
+        "label": "联系人电话相同",
+        "category": "contact",
+        "categoryLabel": "地址联系类",
+        "weight": 25,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 35
+        "key": "same_bank_account",
+        "label": "保证金账户相同",
+        "category": "bank",
+        "categoryLabel": "资金账户类",
+        "weight": 35,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 8
+        "key": "same_bank",
+        "label": "开户银行相同",
+        "category": "bank",
+        "categoryLabel": "资金账户类",
+        "weight": 8,
+        "enabled": true
       },
       {
-        "enabled": true,
-        "weight": 25
+        "key": "bid_amount_similar",
+        "label": "投标报价高度接近",
+        "category": "bid",
+        "categoryLabel": "报价行为类",
+        "weight": 25,
+        "enabled": true
       }
     ],
     "thresholds": {
@@ -985,8 +1025,8 @@
       "lowRisk": 15,
       "suspiciousGroup": 40
     },
-    "createdAt": "2026-06-12T13:02:54.479Z",
-    "updatedAt": "2026-06-12T13:15:28.774Z",
+    "createdAt": "2026-06-12T23:32:14.923Z",
+    "updatedAt": "2026-06-12T23:32:14.923Z",
     "isActive": true
   },
   "ruleHistory": [
@@ -1140,6 +1180,214 @@
       },
       "createdAt": "2026-06-12T13:02:54.479Z",
       "updatedAt": "2026-06-12T13:15:28.774Z",
+      "isActive": false
+    },
+    {
+      "id": "rule-0e7d5378-5cd5-4c93-8ea0-8a743d57c1ea",
+      "name": "默认规则",
+      "description": "系统默认围标团伙判定规则",
+      "dimensions": [
+        {
+          "enabled": true,
+          "weight": 30
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 35
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 15
+        },
+        {
+          "enabled": true,
+          "weight": 15
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 35
+        },
+        {
+          "enabled": true,
+          "weight": 8
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        }
+      ],
+      "thresholds": {
+        "highRisk": 70,
+        "mediumRisk": 40,
+        "lowRisk": 15,
+        "suspiciousGroup": 40
+      },
+      "createdAt": "2026-06-12T13:02:54.479Z",
+      "updatedAt": "2026-06-12T23:28:42.741Z",
+      "isActive": false
+    },
+    {
+      "id": "rule-55ab969e-8739-4256-894f-30ecd64119d1",
+      "name": "默认规则",
+      "description": "系统默认围标团伙判定规则",
+      "dimensions": [
+        {
+          "enabled": true,
+          "weight": 30
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 35
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 15
+        },
+        {
+          "enabled": true,
+          "weight": 15
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        },
+        {
+          "enabled": true,
+          "weight": 35
+        },
+        {
+          "enabled": true,
+          "weight": 8
+        },
+        {
+          "enabled": true,
+          "weight": 25
+        }
+      ],
+      "thresholds": {
+        "highRisk": 70,
+        "mediumRisk": 40,
+        "lowRisk": 15,
+        "suspiciousGroup": 40
+      },
+      "createdAt": "2026-06-12T13:02:54.479Z",
+      "updatedAt": "2026-06-12T23:28:55.901Z",
+      "isActive": false
+    },
+    {
+      "id": "rule-303ad1ea-5d1a-4715-9e5f-10bede07568f",
+      "name": "默认规则",
+      "description": "系统默认围标团伙判定规则",
+      "dimensions": [
+        {
+          "key": "same_legal_person",
+          "label": "法定代表人相同",
+          "category": "legal",
+          "categoryLabel": "法人股东类",
+          "weight": 30,
+          "enabled": true
+        },
+        {
+          "key": "shareholder_overlap",
+          "label": "股东重叠",
+          "category": "legal",
+          "categoryLabel": "法人股东类",
+          "weight": 25,
+          "enabled": true
+        },
+        {
+          "key": "same_id_card",
+          "label": "法人身份证号相同",
+          "category": "legal",
+          "categoryLabel": "法人股东类",
+          "weight": 35,
+          "enabled": true
+        },
+        {
+          "key": "same_address",
+          "label": "注册地址完全相同",
+          "category": "contact",
+          "categoryLabel": "地址联系类",
+          "weight": 25,
+          "enabled": true
+        },
+        {
+          "key": "similar_address",
+          "label": "注册地址高度相似",
+          "category": "contact",
+          "categoryLabel": "地址联系类",
+          "weight": 15,
+          "enabled": true
+        },
+        {
+          "key": "same_phone",
+          "label": "联系电话相同",
+          "category": "contact",
+          "categoryLabel": "地址联系类",
+          "weight": 15,
+          "enabled": true
+        },
+        {
+          "key": "same_contact_phone",
+          "label": "联系人电话相同",
+          "category": "contact",
+          "categoryLabel": "地址联系类",
+          "weight": 25,
+          "enabled": true
+        },
+        {
+          "key": "same_bank_account",
+          "label": "保证金账户相同",
+          "category": "bank",
+          "categoryLabel": "资金账户类",
+          "weight": 35,
+          "enabled": true
+        },
+        {
+          "key": "same_bank",
+          "label": "开户银行相同",
+          "category": "bank",
+          "categoryLabel": "资金账户类",
+          "weight": 8,
+          "enabled": true
+        },
+        {
+          "key": "bid_amount_similar",
+          "label": "投标报价高度接近",
+          "category": "bid",
+          "categoryLabel": "报价行为类",
+          "weight": 25,
+          "enabled": true
+        }
+      ],
+      "thresholds": {
+        "highRisk": 70,
+        "mediumRisk": 40,
+        "lowRisk": 15,
+        "suspiciousGroup": 40
+      },
+      "createdAt": "2026-06-12T23:32:14.923Z",
+      "updatedAt": "2026-06-12T23:32:14.923Z",
       "isActive": true
     }
   ]
