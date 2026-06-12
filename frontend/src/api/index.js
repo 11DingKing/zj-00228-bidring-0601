@@ -34,4 +34,24 @@ export const addProject = (data) => api.post("/projects", data);
 export const updateCompany = (id, data) => api.put(`/companies/${id}`, data);
 export const addCompany = (data) => api.post("/companies", data);
 
+export const getInvestigators = () => api.get("/investigators");
+export const getAssignments = (params) => api.get("/assignments", { params });
+export const getAssignmentById = (id) => api.get(`/assignments/${id}`);
+export const createAssignment = (data) => api.post("/assignments", data);
+export const updateAssignment = (id, data) =>
+  api.put(`/assignments/${id}`, data);
+export const transitionWorkflow = (id, data) =>
+  api.post(`/assignments/${id}/transition`, data);
+
+export const getAnnotations = (params) =>
+  api.get("/annotations", { params });
+export const createAnnotation = (data) => api.post("/annotations", data);
+
+export const getEvidences = (params) => api.get("/evidences", { params });
+export const createEvidence = (data) => api.post("/evidences", data);
+
+export const getWorkflowLogs = (params) =>
+  api.get("/workflow-logs", { params });
+export const getWorkflowConstants = () => api.get("/workflow/constants");
+
 export default api;

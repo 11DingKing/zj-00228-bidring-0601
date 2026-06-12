@@ -4,11 +4,13 @@ import {
   ProjectOutlined,
   AlertOutlined,
   ApartmentOutlined,
+  CheckSquareOutlined,
 } from "@ant-design/icons";
 import ProjectList from "./pages/ProjectList.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
 import ClueList from "./pages/ClueList.jsx";
 import CompanyList from "./pages/CompanyList.jsx";
+import Workbench from "./pages/Workbench.jsx";
 import "./index.css";
 
 const { Header, Content, Sider } = Layout;
@@ -17,6 +19,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState("projects");
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [selectedProjectName, setSelectedProjectName] = useState("");
+  const [workbenchClueId, setWorkbenchClueId] = useState(null);
 
   const handleViewProject = (project) => {
     setSelectedProjectId(project.id);
@@ -28,6 +31,16 @@ function App() {
     setCurrentPage("projects");
     setSelectedProjectId(null);
     setSelectedProjectName("");
+  };
+
+  const handleViewWorkbench = (clueId = null) => {
+    setWorkbenchClueId(clueId);
+    setCurrentPage("workbench");
+  };
+
+  const handleBackFromWorkbench = () => {
+    setCurrentPage("clues");
+    setWorkbenchClueId(null);
   };
 
   const handleMenuClick = ({ key }) => {
@@ -51,9 +64,21 @@ function App() {
           />
         );
       case "clues":
-        return <ClueList onViewProject={handleViewProject} />;
+        return (
+          <ClueList
+            onViewProject={handleViewProject}
+            onViewWorkbench={handleViewWorkbench}
+          />
+        );
       case "companies":
         return <CompanyList />;
+      case "workbench":
+        return (
+          <Workbench
+            initialClueId={workbenchClueId}
+            onBack={handleBackFromWorkbench}
+          />
+        );
       default:
         return <ProjectList onViewProject={handleViewProject} />;
     }
@@ -85,6 +110,15 @@ function App() {
       items.push({ title: "围标线索" });
     } else if (currentPage === "companies") {
       items.push({ title: "企业档案" });
+    } else if (currentPage === "workbench") {
+      items.push({
+        title: (
+          <span onClick={handleBackFromWorkbench} className="breadcrumb-link">
+            围标线索
+          </span>
+        ),
+      });
+      items.push({ title: "核查工作台" });
     }
 
     return <Breadcrumb items={items} />;
@@ -100,6 +134,11 @@ function App() {
       key: "clues",
       icon: <AlertOutlined />,
       label: "围标线索",
+    },
+    {
+      key: "workbench",
+      icon: <CheckSquareOutlined />,
+      label: "核查工作台",
     },
     {
       key: "companies",

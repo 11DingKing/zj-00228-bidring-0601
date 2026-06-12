@@ -23,12 +23,13 @@ import {
   TeamOutlined,
   BranchesOutlined,
   FilterOutlined,
+  CheckSquareOutlined,
 } from "@ant-design/icons";
 import { getClues } from "../api/index.js";
 
 const { Search } = Input;
 
-function ClueList({ onViewProject }) {
+function ClueList({ onViewProject, onViewWorkbench }) {
   const [clues, setClues] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -187,20 +188,30 @@ function ClueList({ onViewProject }) {
     {
       title: "操作",
       key: "action",
-      width: 100,
+      width: 180,
       align: "center",
       render: (_, record) => (
-        <Button
-          type="link"
-          size="small"
-          icon={<ExclamationCircleOutlined />}
-          onClick={() => {
-            setSelectedClue(record);
-            setDetailModalVisible(true);
-          }}
-        >
-          详情
-        </Button>
+        <Space size="small">
+          <Button
+            type="link"
+            size="small"
+            icon={<ExclamationCircleOutlined />}
+            onClick={() => {
+              setSelectedClue(record);
+              setDetailModalVisible(true);
+            }}
+          >
+            详情
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            icon={<CheckSquareOutlined />}
+            onClick={() => onViewWorkbench && onViewWorkbench(record.id)}
+          >
+            核查
+          </Button>
+        </Space>
       ),
     },
   ];
@@ -314,6 +325,17 @@ function ClueList({ onViewProject }) {
         footer={[
           <Button key="close" onClick={() => setDetailModalVisible(false)}>
             关闭
+          </Button>,
+          <Button
+            key="workbench"
+            type="primary"
+            icon={<CheckSquareOutlined />}
+            onClick={() => {
+              setDetailModalVisible(false);
+              onViewWorkbench && onViewWorkbench(selectedClue.id);
+            }}
+          >
+            进入核查工作台
           </Button>,
         ]}
         width={700}

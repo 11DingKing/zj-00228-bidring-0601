@@ -3,6 +3,14 @@ const path = require("path");
 const {
   companies: defaultCompanies,
   projects: defaultProjects,
+  investigators: defaultInvestigators,
+  assignments: defaultAssignments,
+  annotations: defaultAnnotations,
+  evidences: defaultEvidences,
+  workflowLogs: defaultWorkflowLogs,
+  WORKFLOW_STATUS,
+  WORKFLOW_STATUS_LABELS,
+  WORKFLOW_STATUS_COLORS,
 } = require("../data/mockData");
 const { v4: uuidv4 } = require("uuid");
 
@@ -19,15 +27,37 @@ function loadFromStore() {
         investigationRecords: Array.isArray(data.investigationRecords)
           ? data.investigationRecords
           : [],
+        assignments: Array.isArray(data.assignments) ? data.assignments : null,
+        annotations: Array.isArray(data.annotations) ? data.annotations : null,
+        evidences: Array.isArray(data.evidences) ? data.evidences : null,
+        workflowLogs: Array.isArray(data.workflowLogs)
+          ? data.workflowLogs
+          : null,
       };
     }
   } catch (e) {
     console.error("读取持久化文件失败，将从默认数据开始:", e.message);
   }
-  return { companies: null, projects: null, investigationRecords: [] };
+  return {
+    companies: null,
+    projects: null,
+    investigationRecords: [],
+    assignments: null,
+    annotations: null,
+    evidences: null,
+    workflowLogs: null,
+  };
 }
 
-function saveToStore({ companies, projects, investigationRecords }) {
+function saveToStore({
+  companies,
+  projects,
+  investigationRecords,
+  assignments,
+  annotations,
+  evidences,
+  workflowLogs,
+}) {
   try {
     const dir = path.dirname(STORE_PATH);
     if (!fs.existsSync(dir)) {
@@ -40,6 +70,11 @@ function saveToStore({ companies, projects, investigationRecords }) {
         investigationRecords !== undefined
           ? investigationRecords
           : storedRecords,
+      assignments: assignments !== undefined ? assignments : storedAssignments,
+      annotations: annotations !== undefined ? annotations : storedAnnotations,
+      evidences: evidences !== undefined ? evidences : storedEvidences,
+      workflowLogs:
+        workflowLogs !== undefined ? workflowLogs : storedWorkflowLogs,
     };
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
   } catch (e) {
@@ -51,19 +86,39 @@ const persisted = loadFromStore();
 let storedCompanies = persisted.companies || defaultCompanies;
 let storedProjects = persisted.projects || defaultProjects;
 let storedRecords = persisted.investigationRecords || [];
+let storedAssignments = persisted.assignments || defaultAssignments;
+let storedAnnotations = persisted.annotations || defaultAnnotations;
+let storedEvidences = persisted.evidences || defaultEvidences;
+let storedWorkflowLogs = persisted.workflowLogs || defaultWorkflowLogs;
 
-if (!persisted.companies || !persisted.projects) {
+if (
+  !persisted.companies ||
+  !persisted.projects ||
+  !persisted.assignments ||
+  !persisted.annotations ||
+  !persisted.evidences ||
+  !persisted.workflowLogs
+) {
   saveToStore({
     companies: storedCompanies,
     projects: storedProjects,
     investigationRecords: storedRecords,
+    assignments: storedAssignments,
+    annotations: storedAnnotations,
+    evidences: storedEvidences,
+    workflowLogs: storedWorkflowLogs,
   });
   console.log("已将初始数据写入持久化文件");
 }
 
 const companies = storedCompanies;
 const projects = storedProjects;
+const investigators = defaultInvestigators;
 let records = storedRecords;
+let assignments = storedAssignments;
+let annotations = storedAnnotations;
+let evidences = storedEvidences;
+let workflowLogs = storedWorkflowLogs;
 
 function getCompanyById(id) {
   return companies.find((c) => c.id === id);
@@ -607,6 +662,255 @@ function getAllCompanies() {
   });
 }
 
+function getInvestigators() {
+  return investigators;
+}
+
+function getInvestigatorById(id) {
+  return investigators.find((i) => i.id === id);
+}
+
+function getAssignments(params = {}) {
+  let result = [...assignments];
+  if (params.assigneeId) {
+    result = result.filter((a) => a.assigneeId === params.assigneeId);
+  }
+  if (params.assignerId) {
+    result = result.filter((a) => a.assignerId === params.assignerId);
+  }
+  if (params.clueId) {
+    result = result.filter((a) => a.clueId === params.clueId);
+  }
+  if (params.status) {
+    result = result.filter((a) => a.status === params.status);
+  }
+  result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return result.map(enrichAssignment);
+}
+
+function getAssignmentById(id) {
+  const a = assignments.find((x) => x.id === id);
+  return a ? enrichAssignment(a) : null;
+}
+
+function enrichAssignment(a) {
+  const assignee = getInvestigatorById(a.assigneeId);
+  const assigner = getInvestigatorById(a.assignerId);
+  const project = projects.find((p) => {
+    if (a.clueType === "group") {
+      return a.clueId.includes(p.id);
+    }
+    return false;
+  });
+  return {
+    ...a,
+    assigneeName: assignee?.name || a.assigneeId,
+    assigneeTitle: assignee?.title,
+    assigneeDepartment: assignee?.department,
+    assignerName: assigner?.name || a.assignerId,
+    statusLabel: WORKFLOW_STATUS_LABELS[a.status] || a.status,
+    statusColor: WORKFLOW_STATUS_COLORS[a.status] || "#999",
+  };
+}
+
+function createAssignment(data) {
+  const now = new Date().toISOString();
+  const newAssignment = {
+    id: `assign-${Date.now()}`,
+    clueId: data.clueId,
+    clueType: data.clueType,
+    assigneeId: data.assigneeId,
+    assignerId: data.assignerId,
+    priority: data.priority || "medium",
+    deadline: data.deadline,
+    description: data.description || "",
+    createdAt: now,
+    status: WORKFLOW_STATUS.PRELIMINARY_CHECK,
+  };
+  assignments.push(newAssignment);
+
+  const log = {
+    id: `wf-${Date.now()}`,
+    clueId: data.clueId,
+    clueType: data.clueType,
+    userId: data.assignerId,
+    userName: getInvestigatorById(data.assignerId)?.name || data.assignerId,
+    action: "assign",
+    fromStatus: WORKFLOW_STATUS.PENDING,
+    toStatus: WORKFLOW_STATUS.PRELIMINARY_CHECK,
+    remark:
+      data.description ||
+      `分派给 ${getInvestigatorById(data.assigneeId)?.name}`,
+    createdAt: now,
+  };
+  workflowLogs.push(log);
+
+  saveToStore({ assignments, workflowLogs });
+  return enrichAssignment(newAssignment);
+}
+
+function updateAssignment(id, data) {
+  const idx = assignments.findIndex((a) => a.id === id);
+  if (idx === -1) return null;
+  assignments[idx] = { ...assignments[idx], ...data };
+  saveToStore({ assignments });
+  return enrichAssignment(assignments[idx]);
+}
+
+function getAnnotations(params = {}) {
+  let result = [...annotations];
+  if (params.clueId) {
+    result = result.filter((a) => a.clueId === params.clueId);
+  }
+  if (params.userId) {
+    result = result.filter((a) => a.userId === params.userId);
+  }
+  result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return result;
+}
+
+function createAnnotation(data) {
+  const user = getInvestigatorById(data.userId);
+  const newAnno = {
+    id: `anno-${Date.now()}`,
+    clueId: data.clueId,
+    clueType: data.clueType,
+    userId: data.userId,
+    userName: user?.name || data.userId,
+    type: data.type || "note",
+    content: data.content,
+    createdAt: new Date().toISOString(),
+  };
+  annotations.push(newAnno);
+  saveToStore({ annotations });
+  return newAnno;
+}
+
+function getEvidences(params = {}) {
+  let result = [...evidences];
+  if (params.clueId) {
+    result = result.filter((e) => e.clueId === params.clueId);
+  }
+  if (params.userId) {
+    result = result.filter((e) => e.userId === params.userId);
+  }
+  result.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+  return result;
+}
+
+function createEvidence(data) {
+  const user = getInvestigatorById(data.userId);
+  const newEvid = {
+    id: `evid-${Date.now()}`,
+    clueId: data.clueId,
+    clueType: data.clueType,
+    userId: data.userId,
+    userName: user?.name || data.userId,
+    fileName: data.fileName,
+    fileType: data.fileType || "other",
+    fileSize: data.fileSize || 0,
+    uploadUrl: data.uploadUrl || "#",
+    description: data.description || "",
+    uploadedAt: new Date().toISOString(),
+  };
+  evidences.push(newEvid);
+  saveToStore({ evidences });
+  return newEvid;
+}
+
+function getWorkflowLogs(params = {}) {
+  let result = [...workflowLogs];
+  if (params.clueId) {
+    result = result.filter((l) => l.clueId === params.clueId);
+  }
+  result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return result;
+}
+
+function transitionWorkflow(assignmentId, action, userId, remark = "") {
+  const idx = assignments.findIndex((a) => a.id === assignmentId);
+  if (idx === -1) return { success: false, message: "分派记录不存在" };
+
+  const a = assignments[idx];
+  const user = getInvestigatorById(userId);
+  const transitions = {
+    submit_review: {
+      from: WORKFLOW_STATUS.PRELIMINARY_CHECK,
+      to: WORKFLOW_STATUS.PRELIMINARY_DONE,
+    },
+    review_start: {
+      from: WORKFLOW_STATUS.PRELIMINARY_DONE,
+      to: WORKFLOW_STATUS.REVIEW_CHECK,
+    },
+    confirm: {
+      from: WORKFLOW_STATUS.REVIEW_CHECK,
+      to: WORKFLOW_STATUS.REVIEW_DONE,
+    },
+    dismiss: {
+      from: WORKFLOW_STATUS.REVIEW_CHECK,
+      to: WORKFLOW_STATUS.REVIEW_DONE,
+    },
+    final_confirm: {
+      from: WORKFLOW_STATUS.REVIEW_DONE,
+      to: WORKFLOW_STATUS.CONFIRMED,
+    },
+    final_dismiss: {
+      from: WORKFLOW_STATUS.REVIEW_DONE,
+      to: WORKFLOW_STATUS.DISMISSED,
+    },
+    reopen: {
+      from: [
+        WORKFLOW_STATUS.PRELIMINARY_DONE,
+        WORKFLOW_STATUS.REVIEW_DONE,
+        WORKFLOW_STATUS.CONFIRMED,
+        WORKFLOW_STATUS.DISMISSED,
+      ],
+      to: WORKFLOW_STATUS.PRELIMINARY_CHECK,
+    },
+  };
+
+  const t = transitions[action];
+  if (!t) return { success: false, message: "非法操作" };
+
+  const fromValid = Array.isArray(t.from)
+    ? t.from.includes(a.status)
+    : t.from === a.status;
+  if (!fromValid) {
+    return {
+      success: false,
+      message: `当前状态 ${WORKFLOW_STATUS_LABELS[a.status]} 不允许执行该操作`,
+    };
+  }
+
+  const fromStatus = a.status;
+  assignments[idx].status = t.to;
+
+  const log = {
+    id: `wf-${Date.now()}`,
+    clueId: a.clueId,
+    clueType: a.clueType,
+    userId,
+    userName: user?.name || userId,
+    action,
+    fromStatus,
+    toStatus: t.to,
+    remark,
+    createdAt: new Date().toISOString(),
+  };
+  workflowLogs.push(log);
+
+  saveToStore({ assignments, workflowLogs });
+  return { success: true, data: enrichAssignment(assignments[idx]), log };
+}
+
+function getWorkflowConstants() {
+  return {
+    WORKFLOW_STATUS,
+    WORKFLOW_STATUS_LABELS,
+    WORKFLOW_STATUS_COLORS,
+  };
+}
+
 module.exports = {
   getAllProjects,
   getProjectById,
@@ -625,4 +929,17 @@ module.exports = {
   updateCompany,
   addProject,
   addCompany,
+  getInvestigators,
+  getInvestigatorById,
+  getAssignments,
+  getAssignmentById,
+  createAssignment,
+  updateAssignment,
+  getAnnotations,
+  createAnnotation,
+  getEvidences,
+  createEvidence,
+  getWorkflowLogs,
+  transitionWorkflow,
+  getWorkflowConstants,
 };

@@ -146,4 +146,143 @@ router.post("/companies", (req, res) => {
   }
 });
 
+router.get("/investigators", (req, res) => {
+  try {
+    const investigators = detectionService.getInvestigators();
+    res.json({ success: true, data: investigators });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/assignments", (req, res) => {
+  try {
+    const { assigneeId, assignerId, clueId, status } = req.query;
+    const assignments = detectionService.getAssignments({
+      assigneeId,
+      assignerId,
+      clueId,
+      status,
+    });
+    res.json({ success: true, data: assignments });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/assignments/:id", (req, res) => {
+  try {
+    const assignment = detectionService.getAssignmentById(req.params.id);
+    if (!assignment) {
+      return res
+        .status(404)
+        .json({ success: false, message: "分派记录不存在" });
+    }
+    res.json({ success: true, data: assignment });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/assignments", (req, res) => {
+  try {
+    const assignment = detectionService.createAssignment(req.body);
+    res.json({ success: true, data: assignment });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.put("/assignments/:id", (req, res) => {
+  try {
+    const assignment = detectionService.updateAssignment(
+      req.params.id,
+      req.body,
+    );
+    if (!assignment) {
+      return res
+        .status(404)
+        .json({ success: false, message: "分派记录不存在" });
+    }
+    res.json({ success: true, data: assignment });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/assignments/:id/transition", (req, res) => {
+  try {
+    const { action, userId, remark } = req.body;
+    const result = detectionService.transitionWorkflow(
+      req.params.id,
+      action,
+      userId,
+      remark,
+    );
+    if (!result.success) {
+      return res.status(400).json({ success: false, message: result.message });
+    }
+    res.json({ success: true, data: result.data, log: result.log });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/annotations", (req, res) => {
+  try {
+    const { clueId, userId } = req.query;
+    const annotations = detectionService.getAnnotations({ clueId, userId });
+    res.json({ success: true, data: annotations });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/annotations", (req, res) => {
+  try {
+    const annotation = detectionService.createAnnotation(req.body);
+    res.json({ success: true, data: annotation });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/evidences", (req, res) => {
+  try {
+    const { clueId, userId } = req.query;
+    const evidences = detectionService.getEvidences({ clueId, userId });
+    res.json({ success: true, data: evidences });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/evidences", (req, res) => {
+  try {
+    const evidence = detectionService.createEvidence(req.body);
+    res.json({ success: true, data: evidence });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/workflow-logs", (req, res) => {
+  try {
+    const { clueId } = req.query;
+    const logs = detectionService.getWorkflowLogs({ clueId });
+    res.json({ success: true, data: logs });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/workflow/constants", (req, res) => {
+  try {
+    const constants = detectionService.getWorkflowConstants();
+    res.json({ success: true, data: constants });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 module.exports = router;
