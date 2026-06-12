@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const detectionService = require("../services/detectionService");
+const ruleService = require("../services/ruleService");
 
 router.get("/projects", (req, res) => {
   try {
@@ -280,6 +281,54 @@ router.get("/workflow/constants", (req, res) => {
   try {
     const constants = detectionService.getWorkflowConstants();
     res.json({ success: true, data: constants });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/rules/current", (req, res) => {
+  try {
+    const rule = ruleService.getCurrentRule();
+    res.json({ success: true, data: rule });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/rules/history", (req, res) => {
+  try {
+    const history = ruleService.getRuleHistory();
+    res.json({ success: true, data: history });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.put("/rules", (req, res) => {
+  try {
+    const result = ruleService.updateRule(req.body);
+    if (!result.success) {
+      return res.status(400).json({ success: false, message: result.message });
+    }
+    res.json({ success: true, data: result.data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/rules/reset", (req, res) => {
+  try {
+    const result = ruleService.resetToDefault();
+    res.json({ success: true, data: result.data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/rules/dimensions", (req, res) => {
+  try {
+    const dimensions = ruleService.getEnabledDimensions();
+    res.json({ success: true, data: dimensions });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

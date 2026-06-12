@@ -5,12 +5,14 @@ import {
   AlertOutlined,
   ApartmentOutlined,
   CheckSquareOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import ProjectList from "./pages/ProjectList.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
 import ClueList from "./pages/ClueList.jsx";
 import CompanyList from "./pages/CompanyList.jsx";
 import Workbench from "./pages/Workbench.jsx";
+import RuleConfig from "./pages/RuleConfig.jsx";
 import "./index.css";
 
 const { Header, Content, Sider } = Layout;
@@ -79,6 +81,8 @@ function App() {
             onBack={handleBackFromWorkbench}
           />
         );
+      case "ruleConfig":
+        return <RuleConfig />;
       default:
         return <ProjectList onViewProject={handleViewProject} />;
     }
@@ -119,6 +123,8 @@ function App() {
         ),
       });
       items.push({ title: "核查工作台" });
+    } else if (currentPage === "ruleConfig") {
+      items.push({ title: "规则配置" });
     }
 
     return <Breadcrumb items={items} />;
@@ -144,6 +150,11 @@ function App() {
       key: "companies",
       icon: <ApartmentOutlined />,
       label: "企业档案",
+    },
+    {
+      key: "ruleConfig",
+      icon: <SettingOutlined />,
+      label: "规则配置",
     },
   ];
 

@@ -43,8 +43,7 @@ export const updateAssignment = (id, data) =>
 export const transitionWorkflow = (id, data) =>
   api.post(`/assignments/${id}/transition`, data);
 
-export const getAnnotations = (params) =>
-  api.get("/annotations", { params });
+export const getAnnotations = (params) => api.get("/annotations", { params });
 export const createAnnotation = (data) => api.post("/annotations", data);
 
 export const getEvidences = (params) => api.get("/evidences", { params });
@@ -53,5 +52,11 @@ export const createEvidence = (data) => api.post("/evidences", data);
 export const getWorkflowLogs = (params) =>
   api.get("/workflow-logs", { params });
 export const getWorkflowConstants = () => api.get("/workflow/constants");
+
+export const getCurrentRule = () => api.get("/rules/current");
+export const getRuleHistory = () => api.get("/rules/history");
+export const updateRule = (data) => api.put("/rules", data);
+export const resetRuleToDefault = () => api.post("/rules/reset");
+export const getEnabledDimensions = () => api.get("/rules/dimensions");
 
 export default api;

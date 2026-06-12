@@ -15,6 +15,8 @@ import {
   Divider,
   List,
   Modal,
+  Collapse,
+  Tooltip,
 } from "antd";
 import {
   SearchOutlined,
@@ -24,10 +26,13 @@ import {
   BranchesOutlined,
   FilterOutlined,
   CheckSquareOutlined,
+  BarChartOutlined,
+  InfoCircleOutlined,
 } from "@ant-design/icons";
 import { getClues } from "../api/index.js";
 
 const { Search } = Input;
+const { Panel } = Collapse;
 
 function ClueList({ onViewProject, onViewWorkbench }) {
   const [clues, setClues] = useState([]);
@@ -358,7 +363,161 @@ function ClueList({ onViewProject, onViewWorkbench }) {
                   {selectedClue.riskScore || selectedClue.avgRiskScore}分）
                 </Tag>
               </Descriptions.Item>
+              {selectedClue.ruleName && (
+                <Descriptions.Item label="判定规则" span={2}>
+                  <Space>
+                    <span style={{ color: "#666" }}>
+                      {selectedClue.ruleName}
+                    </span>
+                    <Tooltip title="线索得分基于此规则版本计算">
+                      <InfoCircleOutlined
+                        style={{ color: "#999", fontSize: 12 }}
+                      />
+                    </Tooltip>
+                  </Space>
+                </Descriptions.Item>
+              )}
             </Descriptions>
+
+            <Divider style={{ margin: "16px 0" }} />
+
+            <div className="modal-section">
+              <div
+                className="modal-section-title"
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <Space>
+                  <BarChartOutlined style={{ color: "#1890ff" }} />
+                  <span>得分构成复盘</span>
+                </Space>
+                <span style={{ fontSize: 12, color: "#999" }}>
+                  总分：
+                  {selectedClue.riskScore ||
+                    selectedClue.avgRiskScore ||
+                    0} / {selectedClue.maxRiskScore || "-"} 分
+                </span>
+              </div>
+
+              {selectedClue.scoreDetails &&
+              selectedClue.scoreDetails.length > 0 ? (
+                <div style={{ marginTop: 12 }}>
+                  {selectedClue.scoreDetails.map((sd, idx) => (
+                    <div key={sd.dimensionKey} style={{ marginBottom: 12 }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          marginBottom: 4,
+                          fontSize: 13,
+                        }}
+                      >
+                        <span style={{ fontWeight: 500 }}>
+                          {sd.dimensionLabel}
+                        </span>
+                        <Space size="small">
+                          {sd.hitCount !== undefined && (
+                            <Tag color="blue" style={{ margin: 0 }}>
+                              命中 {sd.hitCount} 次
+                            </Tag>
+                          )}
+                          <span style={{ color: "#1890ff", fontWeight: 600 }}>
+                            +{sd.totalWeight || sd.weight} 分
+                          </span>
+                        </Space>
+                      </div>
+                      <Progress
+                        percent={Math.round(
+                          ((sd.totalWeight || sd.weight) /
+                            (selectedClue.maxRiskScore ||
+                              selectedClue.riskScore ||
+                              selectedClue.avgRiskScore ||
+                              100)) *
+                            100,
+                        )}
+                        showInfo={false}
+                        size="small"
+                        strokeColor="#1890ff"
+                        style={{ marginBottom: 4 }}
+                      />
+                      {sd.detail && (
+                        <div
+                          style={{
+                            fontSize: 12,
+                            color: "#666",
+                            whiteSpace: "pre-line",
+                            padding: "4px 8px",
+                            background: "#f5f5f5",
+                            borderRadius: 4,
+                          }}
+                        >
+                          {sd.detail}
+                        </div>
+                      )}
+                      {sd.details && sd.details.length > 0 && (
+                        <Collapse ghost size="small" style={{ marginTop: 4 }}>
+                          <Panel
+                            header={
+                              <span style={{ fontSize: 12, color: "#999" }}>
+                                查看 {sd.details.length} 条命中明细
+                              </span>
+                            }
+                            key={idx}
+                          >
+                            {sd.details.map((d, dIdx) => (
+                              <div
+                                key={dIdx}
+                                style={{
+                                  fontSize: 12,
+                                  padding: "6px 8px",
+                                  borderBottom: "1px dashed #e8e8e8",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    color: "#1890ff",
+                                    marginBottom: 2,
+                                  }}
+                                >
+                                  {d.company1Name} ↔ {d.company2Name}
+                                  <Tag
+                                    style={{ float: "right", margin: 0 }}
+                                    color="green"
+                                  >
+                                    +{d.weight}分
+                                  </Tag>
+                                </div>
+                                <div
+                                  style={{
+                                    color: "#666",
+                                    whiteSpace: "pre-line",
+                                  }}
+                                >
+                                  {d.detail}
+                                </div>
+                              </div>
+                            ))}
+                          </Panel>
+                        </Collapse>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  style={{
+                    textAlign: "center",
+                    padding: "20px",
+                    color: "#999",
+                  }}
+                >
+                  暂无得分明细
+                </div>
+              )}
+            </div>
 
             <Divider style={{ margin: "16px 0" }} />
 

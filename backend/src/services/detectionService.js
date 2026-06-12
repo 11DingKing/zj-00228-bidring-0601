@@ -13,6 +13,7 @@ const {
   WORKFLOW_STATUS_COLORS,
 } = require("../data/mockData");
 const { v4: uuidv4 } = require("uuid");
+const ruleService = require("./ruleService");
 
 const STORE_PATH = path.join(__dirname, "..", "data", "store.json");
 
@@ -283,38 +284,54 @@ function checkBidAmountSimilarity(projectId, company1, company2) {
 }
 
 function calculateRiskScore(issues) {
+  const weightMap = ruleService.getDimensionWeightMap();
+  const currentRule = ruleService.getCurrentRule();
   let score = 0;
+  const scoreDetails = [];
 
   issues.forEach((issue) => {
-    switch (issue.severity) {
-      case "high":
-        score += 30;
-        break;
-      case "medium":
-        score += 15;
-        break;
-      case "low":
-        score += 5;
-        break;
-      default:
-        score += 10;
+    const weight = weightMap[issue.type];
+    if (weight !== undefined && weight > 0) {
+      score += weight;
+      const dimension = currentRule.dimensions.find(
+        (d) => d.key === issue.type,
+      );
+      scoreDetails.push({
+        dimensionKey: issue.type,
+        dimensionLabel: dimension?.label || issue.label,
+        category: dimension?.category,
+        categoryLabel: dimension?.categoryLabel,
+        weight: weight,
+        severity: issue.severity,
+        detail: issue.detail,
+      });
     }
   });
 
-  return Math.min(score, 100);
+  const maxScore = Object.values(weightMap).reduce((sum, w) => sum + w, 0);
+
+  return {
+    score: Math.min(score, maxScore),
+    maxScore,
+    scoreDetails,
+  };
 }
 
 function getRiskLevel(score) {
-  if (score >= 70) return { level: "high", label: "高风险", color: "#f5222d" };
-  if (score >= 40)
+  const thresholds = ruleService.getThresholds();
+  if (score >= thresholds.highRisk)
+    return { level: "high", label: "高风险", color: "#f5222d" };
+  if (score >= thresholds.mediumRisk)
     return { level: "medium", label: "中风险", color: "#fa8c16" };
-  if (score >= 15) return { level: "low", label: "低风险", color: "#faad14" };
+  if (score >= thresholds.lowRisk)
+    return { level: "low", label: "低风险", color: "#faad14" };
   return { level: "none", label: "无关联", color: "#52c41a" };
 }
 
 function detectCompanyRelations(projectId) {
   const bidCompanies = getCompaniesByProject(projectId);
   const relations = [];
+  const currentRule = ruleService.getCurrentRule();
 
   for (let i = 0; i < bidCompanies.length; i++) {
     for (let j = i + 1; j < bidCompanies.length; j++) {
@@ -329,20 +346,26 @@ function detectCompanyRelations(projectId) {
       allIssues.push(...checkBidAmountSimilarity(projectId, c1, c2));
 
       if (allIssues.length > 0) {
-        const score = calculateRiskScore(allIssues);
+        const { score, maxScore, scoreDetails } = calculateRiskScore(allIssues);
         const riskLevel = getRiskLevel(score);
 
-        relations.push({
-          id: `rel-${c1.id}-${c2.id}`,
-          company1: { id: c1.id, name: c1.name },
-          company2: { id: c2.id, name: c2.name },
-          issues: allIssues,
-          riskScore: score,
-          riskLevel: riskLevel.level,
-          riskLabel: riskLevel.label,
-          riskColor: riskLevel.color,
-          issueCount: allIssues.length,
-        });
+        if (score > 0) {
+          relations.push({
+            id: `rel-${c1.id}-${c2.id}`,
+            company1: { id: c1.id, name: c1.name },
+            company2: { id: c2.id, name: c2.name },
+            issues: allIssues,
+            riskScore: score,
+            maxRiskScore: maxScore,
+            riskLevel: riskLevel.level,
+            riskLabel: riskLevel.label,
+            riskColor: riskLevel.color,
+            issueCount: allIssues.length,
+            scoreDetails,
+            ruleId: currentRule.id,
+            ruleName: currentRule.name,
+          });
+        }
       }
     }
   }
@@ -355,8 +378,12 @@ function detectCompanyRelations(projectId) {
 function findSuspiciousGroups(projectId) {
   const relations = detectCompanyRelations(projectId);
   const bidCompanies = getCompaniesByProject(projectId);
+  const thresholds = ruleService.getThresholds();
+  const currentRule = ruleService.getCurrentRule();
 
-  const highRiskRelations = relations.filter((r) => r.riskScore >= 40);
+  const highRiskRelations = relations.filter(
+    (r) => r.riskScore >= thresholds.suspiciousGroup,
+  );
 
   const parent = {};
   bidCompanies.forEach((c) => {
@@ -407,6 +434,37 @@ function findSuspiciousGroups(projectId) {
         0,
       );
 
+      const aggregatedScoreDetails = {};
+      groupRelations.forEach((r) => {
+        r.scoreDetails.forEach((sd) => {
+          if (!aggregatedScoreDetails[sd.dimensionKey]) {
+            aggregatedScoreDetails[sd.dimensionKey] = {
+              dimensionKey: sd.dimensionKey,
+              dimensionLabel: sd.dimensionLabel,
+              category: sd.category,
+              categoryLabel: sd.categoryLabel,
+              weight: sd.weight,
+              hitCount: 0,
+              totalWeight: 0,
+              details: [],
+            };
+          }
+          aggregatedScoreDetails[sd.dimensionKey].hitCount++;
+          aggregatedScoreDetails[sd.dimensionKey].totalWeight += sd.weight;
+          aggregatedScoreDetails[sd.dimensionKey].details.push({
+            relationId: r.id,
+            company1Name: r.company1.name,
+            company2Name: r.company2.name,
+            detail: sd.detail,
+            weight: sd.weight,
+          });
+        });
+      });
+
+      const groupScoreDetails = Object.values(aggregatedScoreDetails).sort(
+        (a, b) => b.totalWeight - a.totalWeight,
+      );
+
       const riskLevel = getRiskLevel(avgScore);
 
       suspiciousGroups.push({
@@ -420,6 +478,10 @@ function findSuspiciousGroups(projectId) {
         riskColor: riskLevel.color,
         relationCount: groupRelations.length,
         totalIssues,
+        scoreDetails: groupScoreDetails,
+        ruleId: currentRule.id,
+        ruleName: currentRule.name,
+        relations: groupRelations,
       });
     }
   });
