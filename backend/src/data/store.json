@@ -465,7 +465,7 @@
       "deadline": "2024-05-20T23:59:59.000Z",
       "description": "核查proj-001项目中的团伙1，成员包含康泰、华仁、盛康、嘉和、普济5家公司，存在高度围标嫌疑",
       "createdAt": "2024-04-09T10:30:00.000Z",
-      "status": "review_check"
+      "status": "review_done"
     },
     {
       "id": "assign-003",
@@ -596,6 +596,16 @@
       "type": "note",
       "content": "经核查：华仁与仁和虽报价接近（差异率0.8%），但不存在法人/股东/地址/电话等任何实质性关联，属于正常市场竞争。排除嫌疑。",
       "createdAt": "2024-04-25T10:15:00.000Z"
+    },
+    {
+      "id": "anno-1781247776321",
+      "clueId": "group-proj-001-1",
+      "clueType": "group",
+      "userId": "user-001",
+      "userName": "李建国",
+      "type": "note",
+      "content": "123",
+      "createdAt": "2026-06-12T07:02:56.321Z"
     }
   ],
   "evidences": [
@@ -909,6 +919,18 @@
       "toStatus": "dismissed",
       "remark": "主管审批：排除嫌疑，结案",
       "createdAt": "2024-04-27T09:30:00.000Z"
+    },
+    {
+      "id": "wf-1781247788592",
+      "clueId": "group-proj-001-1",
+      "clueType": "group",
+      "userId": "user-001",
+      "userName": "李建国",
+      "action": "confirm",
+      "fromStatus": "review_check",
+      "toStatus": "review_done",
+      "remark": "123",
+      "createdAt": "2026-06-12T07:03:08.592Z"
     }
   ]
 }
