@@ -1,11 +1,69 @@
+const fs = require("fs");
+const path = require("path");
 const {
-  companies,
-  projects,
-  investigationRecords,
+  companies: defaultCompanies,
+  projects: defaultProjects,
 } = require("../data/mockData");
 const { v4: uuidv4 } = require("uuid");
 
-let records = [...investigationRecords];
+const STORE_PATH = path.join(__dirname, "..", "data", "store.json");
+
+function loadFromStore() {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const raw = fs.readFileSync(STORE_PATH, "utf-8");
+      const data = JSON.parse(raw);
+      return {
+        companies: Array.isArray(data.companies) ? data.companies : null,
+        projects: Array.isArray(data.projects) ? data.projects : null,
+        investigationRecords: Array.isArray(data.investigationRecords)
+          ? data.investigationRecords
+          : [],
+      };
+    }
+  } catch (e) {
+    console.error("读取持久化文件失败，将从默认数据开始:", e.message);
+  }
+  return { companies: null, projects: null, investigationRecords: [] };
+}
+
+function saveToStore({ companies, projects, investigationRecords }) {
+  try {
+    const dir = path.dirname(STORE_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const data = {
+      companies: companies || storedCompanies,
+      projects: projects || storedProjects,
+      investigationRecords:
+        investigationRecords !== undefined
+          ? investigationRecords
+          : storedRecords,
+    };
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
+  } catch (e) {
+    console.error("写入持久化文件失败:", e.message);
+  }
+}
+
+const persisted = loadFromStore();
+let storedCompanies = persisted.companies || defaultCompanies;
+let storedProjects = persisted.projects || defaultProjects;
+let storedRecords = persisted.investigationRecords || [];
+
+if (!persisted.companies || !persisted.projects) {
+  saveToStore({
+    companies: storedCompanies,
+    projects: storedProjects,
+    investigationRecords: storedRecords,
+  });
+  console.log("已将初始数据写入持久化文件");
+}
+
+const companies = storedCompanies;
+const projects = storedProjects;
+let records = storedRecords;
 
 function getCompanyById(id) {
   return companies.find((c) => c.id === id);
@@ -415,6 +473,7 @@ function addInvestigationRecord(record) {
     createdAt: new Date().toISOString(),
   };
   records.push(newRecord);
+  saveToStore({ investigationRecords: records });
   return newRecord;
 }
 
@@ -426,7 +485,126 @@ function updateInvestigationRecord(id, updates) {
     ...updates,
     updatedAt: new Date().toISOString(),
   };
+  saveToStore({ investigationRecords: records });
   return records[index];
+}
+
+function updateProject(projectId, updates) {
+  const index = storedProjects.findIndex((p) => p.id === projectId);
+  if (index === -1) return null;
+  storedProjects[index] = {
+    ...storedProjects[index],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  saveToStore({ projects: storedProjects });
+  return storedProjects[index];
+}
+
+function updateCompany(companyId, updates) {
+  const index = storedCompanies.findIndex((c) => c.id === companyId);
+  if (index === -1) return null;
+  storedCompanies[index] = {
+    ...storedCompanies[index],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  saveToStore({ companies: storedCompanies });
+  return storedCompanies[index];
+}
+
+function addProject(project) {
+  const newProject = {
+    id: `proj-${Date.now()}`,
+    ...project,
+    createdAt: new Date().toISOString(),
+  };
+  storedProjects.push(newProject);
+  saveToStore({ projects: storedProjects });
+  return newProject;
+}
+
+function addCompany(company) {
+  const newCompany = {
+    id: `comp-${Date.now()}`,
+    ...company,
+    createdAt: new Date().toISOString(),
+  };
+  storedCompanies.push(newCompany);
+  saveToStore({ companies: storedCompanies });
+  return newCompany;
+}
+
+function getAllClues() {
+  const allClues = [];
+  projects.forEach((project) => {
+    const relations = detectCompanyRelations(project.id);
+    const groups = findSuspiciousGroups(project.id);
+    relations.forEach((r) => {
+      allClues.push({
+        ...r,
+        projectId: project.id,
+        projectName: project.name,
+        projectNo: project.projectNo,
+        clueType: "relation",
+      });
+    });
+    groups.forEach((g) => {
+      allClues.push({
+        ...g,
+        projectId: project.id,
+        projectName: project.name,
+        projectNo: project.projectNo,
+        clueType: "group",
+      });
+    });
+  });
+  allClues.sort(
+    (a, b) =>
+      (b.riskScore || b.avgRiskScore || 0) -
+      (a.riskScore || a.avgRiskScore || 0),
+  );
+  return allClues;
+}
+
+function getAllCompanies() {
+  return companies.map((company) => {
+    let totalRiskScore = 0;
+    let relationCount = 0;
+    const relatedProjectNames = [];
+    company.bidProjects.forEach((projectId) => {
+      const relations = detectCompanyRelations(projectId);
+      const filtered = relations.filter(
+        (r) => r.company1.id === company.id || r.company2.id === company.id,
+      );
+      relationCount += filtered.length;
+      filtered.forEach((r) => {
+        totalRiskScore += r.riskScore;
+      });
+      const proj = getProjectById(projectId);
+      if (proj) relatedProjectNames.push({ id: proj.id, name: proj.name });
+    });
+    const avgRisk =
+      relationCount > 0 ? Math.round(totalRiskScore / relationCount) : 0;
+    const riskLevel = getRiskLevel(avgRisk);
+    return {
+      id: company.id,
+      name: company.name,
+      unifiedSocialCode: company.unifiedSocialCode,
+      legalPerson: company.legalPerson,
+      address: company.address,
+      phone: company.phone,
+      contact: company.contact,
+      contactPhone: company.contactPhone,
+      bidProjectCount: company.bidProjects.length,
+      relatedProjects: relatedProjectNames,
+      relationCount,
+      riskScore: avgRisk,
+      riskLevel: riskLevel.level,
+      riskLabel: riskLevel.label,
+      riskColor: riskLevel.color,
+    };
+  });
 }
 
 module.exports = {
@@ -441,4 +619,10 @@ module.exports = {
   getInvestigationRecords,
   addInvestigationRecord,
   updateInvestigationRecord,
+  getAllClues,
+  getAllCompanies,
+  updateProject,
+  updateCompany,
+  addProject,
+  addCompany,
 };

@@ -1,0 +1,15 @@
+{
+  "investigationRecords": [
+    {
+      "id": "c7aff655-d2bb-4b6c-90c5-eca6e8d4ee36",
+      "projectId": "proj-001",
+      "projectName": "测试项目",
+      "groupId": "group-test",
+      "groupName": "测试团伙",
+      "conclusion": "持久化测试",
+      "status": "pending",
+      "investigator": "测试员",
+      "createdAt": "2026-06-11T23:42:29.824Z"
+    }
+  ]
+}

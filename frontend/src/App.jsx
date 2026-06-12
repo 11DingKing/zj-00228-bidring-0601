@@ -7,6 +7,8 @@ import {
 } from "@ant-design/icons";
 import ProjectList from "./pages/ProjectList.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
+import ClueList from "./pages/ClueList.jsx";
+import CompanyList from "./pages/CompanyList.jsx";
 import "./index.css";
 
 const { Header, Content, Sider } = Layout;
@@ -28,6 +30,14 @@ function App() {
     setSelectedProjectName("");
   };
 
+  const handleMenuClick = ({ key }) => {
+    if (key === "projects") {
+      setSelectedProjectId(null);
+      setSelectedProjectName("");
+    }
+    setCurrentPage(key);
+  };
+
   const renderContent = () => {
     switch (currentPage) {
       case "projects":
@@ -40,6 +50,10 @@ function App() {
             onBack={handleBack}
           />
         );
+      case "clues":
+        return <ClueList onViewProject={handleViewProject} />;
+      case "companies":
+        return <CompanyList />;
       default:
         return <ProjectList onViewProject={handleViewProject} />;
     }
@@ -67,6 +81,10 @@ function App() {
         ),
       });
       items.push({ title: selectedProjectName });
+    } else if (currentPage === "clues") {
+      items.push({ title: "围标线索" });
+    } else if (currentPage === "companies") {
+      items.push({ title: "企业档案" });
     }
 
     return <Breadcrumb items={items} />;
@@ -77,22 +95,16 @@ function App() {
       key: "projects",
       icon: <ProjectOutlined />,
       label: "招标项目",
-      onClick: () => {
-        setCurrentPage("projects");
-        setSelectedProjectId(null);
-      },
     },
     {
       key: "clues",
       icon: <AlertOutlined />,
       label: "围标线索",
-      disabled: true,
     },
     {
       key: "companies",
       icon: <ApartmentOutlined />,
       label: "企业档案",
-      disabled: true,
     },
   ];
 
@@ -113,6 +125,7 @@ function App() {
             ]}
             style={{ height: "100%", borderRight: 0, paddingTop: 16 }}
             items={menuItems}
+            onClick={handleMenuClick}
           />
         </Sider>
         <Layout style={{ padding: "24px" }}>

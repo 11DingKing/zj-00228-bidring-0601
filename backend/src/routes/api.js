@@ -11,6 +11,24 @@ router.get("/projects", (req, res) => {
   }
 });
 
+router.get("/clues", (req, res) => {
+  try {
+    const clues = detectionService.getAllClues();
+    res.json({ success: true, data: clues });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/companies", (req, res) => {
+  try {
+    const companies = detectionService.getAllCompanies();
+    res.json({ success: true, data: companies });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.get("/projects/:id", (req, res) => {
   try {
     const project = detectionService.getProjectDetail(req.params.id);
@@ -81,6 +99,48 @@ router.put("/investigations/:id", (req, res) => {
       return res.status(404).json({ success: false, message: "记录不存在" });
     }
     res.json({ success: true, data: record });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.put("/projects/:id", (req, res) => {
+  try {
+    const project = detectionService.updateProject(req.params.id, req.body);
+    if (!project) {
+      return res.status(404).json({ success: false, message: "项目不存在" });
+    }
+    res.json({ success: true, data: project });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/projects", (req, res) => {
+  try {
+    const project = detectionService.addProject(req.body);
+    res.json({ success: true, data: project });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.put("/companies/:id", (req, res) => {
+  try {
+    const company = detectionService.updateCompany(req.params.id, req.body);
+    if (!company) {
+      return res.status(404).json({ success: false, message: "企业不存在" });
+    }
+    res.json({ success: true, data: company });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/companies", (req, res) => {
+  try {
+    const company = detectionService.addCompany(req.body);
+    res.json({ success: true, data: company });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
