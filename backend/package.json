@@ -5,7 +5,10 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node src/server.js"
+    "dev": "node src/server.js",
+    "dev:collection": "node src/collection-server.js",
+    "dev:detection": "node src/detection-server.js",
+    "seed": "node src/scripts/seed-data.js"
   },
   "dependencies": {
     "express": "^4.18.2",

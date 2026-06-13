@@ -1,0 +1,80 @@
+version: "3.8"
+
+services:
+  collection-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bidring-collection-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - bidring-data:/app/src/data
+    command: sh -c "node src/scripts/seed-data.js && node src/collection-server.js"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - bidring-network
+
+  detection-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bidring-detection-service
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+    volumes:
+      - bidring-data:/app/src/data
+    command: sh -c "node src/scripts/seed-data.js && node src/detection-server.js"
+    depends_on:
+      collection-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - bidring-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bidring-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      detection-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - bidring-network
+
+volumes:
+  bidring-data:
+    name: bidring-data
+
+networks:
+  bidring-network:
+    name: bidring-network
+    driver: bridge

@@ -1,0 +1,43 @@
+{
+  "name": "bidring-detection-system",
+  "version": "1.0.0",
+  "description": "医药采购招投标围标串标检测系统 - 工程化统一配置",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n collection,detection,frontend -c blue,green,yellow \"npm run dev:collection\" \"npm run dev:detection\" \"npm run dev:frontend\"",
+    "dev:collection": "cd backend && npm run dev:collection",
+    "dev:detection": "cd backend && npm run dev:detection",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "lint": "eslint \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx}\"",
+    "lint:fix": "eslint \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx}\" --fix",
+    "format": "prettier --write \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx,css,html}\"",
+    "format:check": "prettier --check \"backend/src/**/*.js\" \"frontend/src/**/*.{js,jsx,css,html}\"",
+    "prepare": "husky install",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "prettier": "^3.2.4",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0"
+  },
+  "lint-staged": {
+    "backend/src/**/*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "frontend/src/**/*.{js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "frontend/src/**/*.{css,html}": [
+      "prettier --write"
+    ]
+  }
+}
